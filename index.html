@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compteur de tasbih</title>
+<meta name="claude:search" content="Compteur de tasbih (chapelet, misbaha, dhikr counter) en français, avec deux modes : un grand bouton rond à toucher, ou un chapelet réaliste dont on fait glisser les perles avec le doigt. On peut choisir une formule de dhikr ou un comptage libre, un objectif de 100 à 1000, et une sonnette retentit à chaque tour. Décor de mosquée marocaine au crépuscule.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0c1c48">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Reem+Kufi:wght@500;700&family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--ground:#0c1c48;--panel:#16295f;--off:#50659f;--ink:#fff;--soft:#cfd9f5;--ivory:#fff3dc;--coral:#ff9a78;--dark:#0c1c48}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.4 Figtree,system-ui,sans-serif;overflow-x:clip;position:relative;min-height:100vh}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+[hidden]{display:none!important}
+h1{margin:0;font:700 34px/1.05 "Reem Kufi",Figtree,sans-serif}
+h2{margin:24px 0 10px;font:700 21px/1.2 "Reem Kufi",Figtree,sans-serif}
+.ar{font-family:Amiri,"Noto Naskh Arabic",serif;direction:rtl}
+main{position:relative;max-width:640px;margin:auto;padding:14px 16px 36px}
+.pill{min-height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--panel);font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#sky{position:absolute;inset:0 0 auto;height:max(270px,46vw);overflow:hidden}
+#sky svg{position:absolute;bottom:0;left:50%;translate:-50%;width:max(100%,560px);height:100%}
+#tower{transform:translateX(130px)}body.count #tower{transform:translateX(50px)}body.count #sky svg{width:max(100%,720px)}
+body.count #sky{height:max(600px,80vh)}
+#sky::after{content:"";position:absolute;inset:auto 0 0;height:40px;background:linear-gradient(transparent,var(--ground))}
+</style>
+<div id="sky" aria-hidden="true"><svg viewBox="0 0 720 600" preserveAspectRatio="xMidYMax slice">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#10245e"/><stop offset=".5" stop-color="#2a5a92"/><stop offset=".78" stop-color="#e8917f"/><stop offset="1" stop-color="#ffc59a"/></linearGradient></defs>
+<rect width="720" height="600" fill="url(#g)"/>
+<g id="stars" fill="#fff3dc"></g>
+<path d="M0 480Q110 400 220 452T430 430T600 420T720 462V600H0Z" fill="#a8688a"/>
+<path d="M0 520Q150 470 300 505T560 488T720 510V600H0Z" fill="#6c4b80"/>
+<g id="tower"><path d="M128 600V388h74v212z" fill="#1d2f6b"/><path d="M128 600V388h26v212z" fill="#152557"/>
+<path d="M122 388v-12h8v-10h10v10h8v-10h10v10h8v-10h10v10h8v-10h10v10h8v-0h6v12z" fill="#1d2f6b"/>
+<path d="M146 366v-42h38v42z" fill="#1d2f6b"/><path d="M146 366v-42h13v42z" fill="#152557"/><path d="M144 324q4-28 21-32q17 4 21 32z" fill="#23387c"/>
+<path d="M165 292v-24" stroke="#ffc59a" stroke-width="2"/><g fill="#ffc59a"><circle cx="165" cy="287" r="5"/><circle cx="165" cy="277" r="3.6"/><circle cx="165" cy="269" r="2.5"/></g>
+<path d="M158 354v-12a7 7 0 0 1 14 0v12zM152 436v-16a8 9 0 0 1 10 0v16zM170 436v-16a8 9 0 0 1 10 0v16zM158 500v-18a8 9 0 0 1 16 0v18z" fill="#ffc59a"/></g>
+<g fill="#1d2f6b"><path d="M430 600V508h220v92z"/><path d="M476 508q-8-66 64-86q72 20 64 86z" fill="#23387c"/><path d="M476 508q-8-66 64-86q-40 34-34 86z" fill="#152557"/>
+<path d="M430 508v-9h9v-8h9v8h9v-8h9v8h9v9zM605 508v-9h9v-8h9v8h9v-8h9v8h9v9z"/></g>
+<path d="M540 422v-26" stroke="#ffc59a" stroke-width="2"/><g fill="#ffc59a"><circle cx="540" cy="416" r="5"/><circle cx="540" cy="406" r="3.6"/>
+<path d="M448 570v-24a12 13 0 0 1 24 0v24zM488 570v-24a12 13 0 0 1 24 0v24zM568 570v-24a12 13 0 0 1 24 0v24zM608 570v-24a12 13 0 0 1 24 0v24z"/><path d="M524 600v-46a16 18 0 0 1 32 0v46z"/></g>
+<path d="M0 600V566h40v-22h56v22h32v34zM202 600v-40h60v-18h48v22h60v-14h60v50zM650 600v-42h30v-16h40v58z" fill="#14245a"/>
+</svg></div>
+<main>
+
+<section id="home">
+<style>
+#home header{height:212px}
+#home header .ar{font-size:30px;line-height:1.2}
+.mode{display:grid;grid-template-columns:84px minmax(0,1fr);gap:16px;align-items:center;width:100%;text-align:start;border:0;border-radius:20px;background:var(--panel);padding:18px;margin-bottom:12px}
+.mode b{display:block;font:700 22px/1.15 "Reem Kufi",Figtree,sans-serif;margin-bottom:4px}
+.mode span{color:var(--soft)}
+.mode svg{width:84px;height:84px}
+.mode:first-of-type{background:var(--ivory);color:var(--dark)}.mode:first-of-type span{color:#3b4a78}
+</style>
+<header><h1>Tasbih<br><span class="ar" lang="ar">تسبيح</span></h1></header>
+<h2>Comment voulez-vous compter ?</h2>
+<button class="mode" data-mode="btn"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="40" fill="#0c1c48"/><circle cx="42" cy="42" r="28" fill="#fff3dc"/><text x="42" y="50" text-anchor="middle" font-size="22" font-weight="700" fill="#0c1c48" font-family="Figtree,sans-serif">33</text></svg>
+<div><b>Compteur à bouton</b><span>Touchez le grand bouton à chaque tasbih.</span></div></button>
+<button class="mode" data-mode="real"><svg viewBox="0 0 84 84" aria-hidden="true"><path d="M42 4V70" stroke="#cfd9f5" stroke-width="2"/><g id="mini"></g><path d="M36 70h12l4 12H32z" fill="#ff9a78"/></svg>
+<div><b>Chapelet à la main</b><span>Faites glisser les perles avec le doigt, comme une vraie misbaha.</span></div></button>
+</section>
+
+<section id="lib" hidden>
+<style>
+#lib header{height:150px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center;width:100%;text-align:start;border:0;border-radius:16px;background:var(--panel);padding:13px 16px;margin-bottom:9px}
+.item .ar{grid-column:1/-1;font-size:23px;line-height:1.65;text-align:right}
+.item b{font-size:17px}.item small{font-size:14px;color:var(--soft);grid-column:1}
+.item i{font:700 22px/1 "Reem Kufi",Figtree,sans-serif;color:var(--coral);grid-row:span 2;text-align:end}
+#free{background:var(--ivory);color:var(--dark)}#free small,#free i{color:inherit}
+</style>
+<header><button class="pill" id="libBack">‹ Retour au compteur</button></header>
+<h2>Choisir un dhikr</h2>
+<button class="item" id="free" data-id="libre"><b>Comptage libre</b><i>Choisir</i><small>Vous choisissez la formule et le nombre</small></button>
+<h2>Cycles</h2><div id="cyc"></div>
+<h2>Formules</h2><div id="fix"></div>
+</section>
+
+<section id="counter" hidden>
+<style>
+.bar{display:flex;justify-content:space-between;gap:10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#0c1c48e0;border-radius:22px;padding:3px}
+.seg button{min-height:40px;border:0;border-radius:19px;background:none;font-weight:700;padding:0 12px}
+.seg button[aria-pressed=true]{background:var(--ivory);color:var(--dark)}
+.bar .pill,#card{background:#0c1c48e0}
+#card{border-radius:18px;padding:12px 16px;margin-top:12px;text-align:center}
+#car{font-size:27px;line-height:1.6}#car.long{font-size:22px}
+#cla{font-weight:600}#cfr{color:var(--soft);font-size:15px}
+#step{color:var(--coral);font-weight:700;font-size:15px}
+#pick{margin-top:8px;background:var(--panel)}
+#ring{position:relative;width:min(100%,50vh,420px);min-width:min(100%,280px);aspect-ratio:1;margin:14px auto}
+#ring svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#beads circle{fill:var(--off)}#beads .on{fill:var(--ivory)}#beads .now{fill:var(--coral)}
+#tap{position:absolute;inset:12%;border:0;border-radius:50%;background:var(--ivory);color:var(--dark);box-shadow:0 9px 0 #060f2c;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .07s,box-shadow .07s}
+#tap:active{transform:translateY(6px);box-shadow:0 3px 0 #060f2c}
+#n{font:700 clamp(76px,25vw,116px)/1 "Reem Kufi",Figtree,sans-serif;font-variant-numeric:tabular-nums}
+#n.long{font-size:clamp(56px,18vw,88px)}
+#of{font-weight:700;font-size:18px}#hint{font-size:15px;margin-top:4px}
+#tap.done,#num.done{animation:glow 1.2s}@keyframes glow{0%,60%{background:var(--coral)}100%{background:var(--ivory)}}
+#msg{position:fixed;z-index:2;inset:auto 16px 18px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--ivory);color:var(--dark);font-weight:700;border-radius:22px;padding:11px 20px}#msg:empty{display:none}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--panel);border-radius:18px;padding:12px 18px}
+.stats b{display:block;font:700 36px/1.1 "Reem Kufi",Figtree,sans-serif;font-variant-numeric:tabular-nums}
+.stats div:first-child b{color:var(--coral)}.stats span{color:var(--soft)}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.row .pill{padding:0 8px}
+#goals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+#goals button{min-height:46px;border:0;border-radius:12px;background:var(--panel);font-weight:700;padding:0}
+#goals button[aria-pressed=true]{background:var(--ivory);color:var(--dark)}
+form{display:flex;gap:8px;align-items:center;margin-top:10px}form label{flex:1}
+input{min-height:46px;border-radius:12px;border:2px solid var(--off);background:var(--panel);padding:0 12px;font-size:16px}
+#own{width:96px}#name{width:100%;margin-top:6px}
+input::placeholder{color:#a9b8e4}
+#back0{width:100%}
+</style>
+<div class="bar"><button class="pill" id="back">‹ Accueil</button><div class="seg"><button data-m="btn">Bouton</button><button data-m="real">Chapelet</button></div></div>
+<div id="card"><div id="step"></div><div id="car" class="ar" lang="ar"></div><div id="cla"></div><div id="cfr"></div><button class="pill" id="pick">Changer de dhikr ›</button></div>
+
+<div id="ring"><svg viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="199" fill="#0c1c48" fill-opacity=".88"/><g id="beads"></g></svg>
+<button id="tap"><span id="n">0</span><span id="of"></span><span id="hint">Touchez pour compter</span></button></div>
+
+<style>
+#real{display:grid;grid-template-columns:140px minmax(0,1fr);gap:14px;align-items:center;margin:14px 0}
+#mis{position:relative;height:min(60vh,540px);min-height:400px;background:#0c1c48e0;border-radius:70px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#mis:active{cursor:grabbing}
+#cord{position:absolute;left:50%;top:14px;bottom:62px;width:2px;margin-left:-1px;background:#d9c7a0}
+.bd{position:absolute;left:50%;width:34px;margin-left:-17px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#ffe2b0,#d27f36 52%,#6f3610);box-shadow:0 2px 3px #0006;transition:top .22s ease-out}
+.bd.drag{transition:none}
+#tassel{position:absolute;left:50%;bottom:8px;width:44px;margin-left:-22px}
+#num{background:var(--ivory);color:var(--dark);border-radius:24px;padding:18px 10px;text-align:center}
+#n2{display:block;font:700 clamp(60px,20vw,96px)/1 "Reem Kufi",Figtree,sans-serif;font-variant-numeric:tabular-nums}
+#n2.long{font-size:clamp(44px,14vw,70px)}
+#of2{font-weight:700;font-size:18px}
+#hint2{color:var(--soft);font-size:15px;margin:12px 4px 0;text-align:center}
+</style>
+<div id="real"><div id="mis" role="button" tabindex="0" aria-label="Chapelet : glissez une perle vers le bas pour compter"><div id="cord"></div><div id="bds"></div>
+<svg id="tassel" viewBox="0 0 44 56" aria-hidden="true"><circle cx="22" cy="9" r="9" fill="#ff9a78"/><path d="M14 18h16l8 38H6z" fill="#ff9a78"/><path d="M14 18h16v5H14z" fill="#d9c7a0"/></svg></div>
+<div><div id="num"><span id="n2">0</span><span id="of2"></span></div><p id="hint2">Glissez une perle vers le bas avec le doigt</p></div></div>
+
+<p id="msg" role="status"></p>
+<div class="stats"><div><b id="r">0</b><span id="rl"></span></div><div><b id="t">0</b><span>tasbih au total</span></div></div>
+<div class="row"><button class="pill" id="undo">Annuler −1</button><button class="pill" id="reset">Zéro</button><button class="pill" id="snd"></button></div>
+<div id="nameBox"><h2>Formule récitée</h2><label for="name">Écrivez-la si vous voulez l'afficher (facultatif)</label><input id="name" maxlength="120" autocomplete="off"></div>
+<div id="goalBox"><h2>Nombre par tour</h2><button class="pill" id="back0"></button><div id="goals" style="margin-top:10px"></div>
+<form id="f"><label for="own">Autre nombre</label><input id="own" type="number" inputmode="numeric" min="1" max="9999" placeholder="33"><button class="pill">Choisir</button></form></div>
+</section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='tasbih-v1',NB=33;
+// Formules : [arabe, phonétique, sens]
+const F={
+ sub:['سُبْحَانَ اللَّهِ','Subhâna Allâh','Gloire à Allah'],
+ ham:['الْحَمْدُ لِلَّهِ','Al-hamdu lillâh','Louange à Allah'],
+ akb:['اللَّهُ أَكْبَرُ','Allâhu akbar','Allah est le plus grand'],
+ tah:['لَا إِلَٰهَ إِلَّا اللَّهُ','Lâ ilâha illa Allâh',"Il n'y a de divinité qu'Allah"],
+ tahl:['لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ',"Lâ ilâha illa Allâh wahdahu lâ sharîka lah, lahu-l-mulku wa lahu-l-hamd, wa huwa 'alâ kulli shay'in qadîr","Il n'y a de divinité qu'Allah, seul, sans associé. À Lui la royauté et la louange, et Il est capable de toute chose"],
+ bih:['سُبْحَانَ اللَّهِ وَبِحَمْدِهِ','Subhâna Allâhi wa bi-hamdih','Gloire et louange à Allah'],
+ ist:['أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ','Astaghfiru Allâha wa atûbu ilayh','Je demande pardon à Allah et je me repens à Lui']
+};
+// p : étapes du cycle [formule, nombre] ; d : nombre proposé
+const L={
+ libre:{t:'Comptage libre',d:100},
+ priere:{g:'cyc',t:'Après la prière',p:[['sub',33],['ham',33],['akb',33],['tahl',1]]},
+ priere25:{g:'cyc',t:'Après la prière, 4 × 25',p:[['sub',25],['ham',25],['akb',25],['tah',25]]},
+ priere10:{g:'cyc',t:'Après la prière, forme courte',p:[['sub',10],['ham',10],['akb',10]]},
+ nuit:{g:'cyc',t:'Avant de dormir',p:[['sub',33],['ham',33],['akb',34]]},
+ jour:{g:'cyc',t:'Les trois centaines du jour',p:[['ist',100],['bih',100],['tahl',100]]},
+ bih:{g:'fix',f:F.bih,d:100},
+ tahl:{g:'fix',f:F.tahl,d:100},
+ ist:{g:'fix',f:F.ist,d:100},
+ sub:{g:'fix',f:F.sub,d:100},
+ adad:{g:'fix',f:['سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ',"Subhâna Allâhi wa bi-hamdih, 'adada khalqih, wa ridâ nafsih, wa zinata 'arshih, wa midâda kalimâtih",'Gloire et louange à Allah, autant que le nombre de Ses créatures, que Son agrément, que le poids de Son Trône et que l’encre de Ses paroles'],d:3},
+ salat:{g:'fix',f:['اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَىٰ سَيِّدِنَا مُحَمَّدٍ وَعَلَىٰ آلِهِ',"Allâhumma salli wa sallim 'alâ sayyidinâ Muhammad wa 'alâ âlih",'Ô Allah, prie et salue notre maître Muhammad et sa famille'],d:100},
+ tah:{g:'fix',f:F.tah,d:100},
+ ham:{g:'fix',f:F.ham,d:100},
+ akb:{g:'fix',f:F.akb,d:100},
+ baq:{g:'fix',f:['سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلَا إِلَٰهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ','Subhâna Allâh, wa-l-hamdu lillâh, wa lâ ilâha illa Allâh, wa Allâhu akbar',"Gloire à Allah, louange à Allah, il n'y a de divinité qu'Allah, Allah est le plus grand"],d:100},
+ azim:{g:'fix',f:['سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ',"Subhâna Allâhi wa bi-hamdih, subhâna Allâhi-l-'Azîm","Gloire et louange à Allah, gloire à Allah l'Immense"],d:100},
+ hawl:{g:'fix',f:['لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ','Lâ hawla wa lâ quwwata illâ bi-llâh',"Il n'y a de force ni de puissance qu'en Allah"],d:100},
+ yunus:{g:'fix',f:['لَا إِلَٰهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ','Lâ ilâha illâ anta, subhânaka, innî kuntu mina-z-zâlimîn',"Il n'y a de divinité que Toi, gloire à Toi, j'ai été du nombre des injustes"],d:100},
+ hasb:{g:'fix',f:['حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ',"Hasbunâ Allâhu wa ni'ma-l-wakîl",'Allah nous suffit, Il est le meilleur garant'],d:100}
+};
+// s.goal et s.by[nombre] : comptage libre. Autres dhikr : s.goals[id] et s.by['id:nombre']. s.mode : 'btn' ou 'real'.
+let s={goal:100,sound:true,by:{}},id='libre',last=null,ac=null,timer=0;
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.goal>0&&o.by)s=o}catch(e){}
+s.goals=s.goals||{};s.mode=s.mode||'btn';if(L[s.id])id=s.id;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
+const goalOf=i=>L[i].p?L[i].p.reduce((a,x)=>a+x[1],0):i==='libre'?s.goal:s.goals[i]||L[i].d;
+const keyOf=i=>i==='libre'?s.goal:i+':'+goalOf(i);
+const cur=()=>s.by[keyOf(id)]||(s.by[keyOf(id)]={c:0,r:0});
+const fmt=x=>x.toLocaleString('fr-FR');
+const phase=c=>{const p=L[id].p;let i=0;while(c>=p[i][1]&&i<p.length-1)c-=p[i++][1];return{i,c,max:p[i][1],f:F[p[i][0]]}};
+const short=t=>t.split(' wahdahu')[0];
+
+$('stars').innerHTML=Array.from({length:46},(_,i)=>`<circle cx="${i*157%720}" cy="${8+i*83%270}" r="${[1,1.6,1.2,2.2][i%4]}" opacity="${[.6,.9,.75][i%3]}"/>`).join('');
+$('mini').innerHTML=Array.from({length:9},(_,i)=>`<ellipse cx="42" cy="${i<6?10+i*7:48+(i-6)*7}" rx="9" ry="4.4" fill="#d27f36"/>`).join('');
+$('beads').innerHTML=Array.from({length:100},(_,i)=>{
+  const a=(i+1)/100*2*Math.PI-Math.PI/2;
+  return `<circle cx="${(200+180*Math.cos(a)).toFixed(1)}" cy="${(200+180*Math.sin(a)).toFixed(1)}" r="${(i+1)%10?4.6:7.5}"/>`}).join('');
+const beads=[...$('beads').children];
+$('bds').innerHTML='<div class="bd"></div>'.repeat(NB);
+const bds=[...$('bds').children];
+$('goals').innerHTML=Array.from({length:10},(_,i)=>`<button data-g="${(i+1)*100}">${(i+1)*100}</button>`).join('');
+
+function lib(){
+  for(const g of['cyc','fix'])$(g).innerHTML=Object.entries(L).filter(([,x])=>x.g===g).map(([i,x])=>{
+    const k=s.by[keyOf(i)],go=goalOf(i);
+    const prog=k&&(k.c||k.r)?`<small>En cours : ${k.c} sur ${go}${k.r?`, ${k.r} tour${k.r>1?'s':''}`:''}</small>`:'';
+    return x.p?`<button class="item" data-id="${i}"><b>${x.t}</b><i>${x.p.map(y=>y[1]).join(' · ')}</i><small>${x.p.map(y=>y[0]==='tahl'&&y[1]===1?'Tahlîl complet':short(F[y[0]][1])).join(', ')}</small>${prog}</button>`
+      :`<button class="item" data-id="${i}"><span class="ar" lang="ar">${x.f[0]}</span><b>${x.f[1]}</b><i>${fmt(go)}</i><small>${x.f[2]}</small>${prog}</button>`}).join('');
+}
+// Chapelet : perle i (0 = la plus basse). Perles comptées en bas, restantes en haut.
+let geo=null;
+function layout(k,drag=0){
+  const H=$('mis').clientHeight;if(!H)return;
+  const top=16,bot=H-66,h=(bot-top-80)/NB,size=h*1.35;
+  geo={k,dist:(bot-(k+1)*h)-(top+(NB-1-k)*h)};
+  bds.forEach((b,i)=>{
+    let y=i<k?bot-(i+1)*h:top+(NB-1-i)*h;
+    if(i===k&&drag)y+=Math.min(drag,geo.dist);
+    b.className='bd'+(i===k&&drag?' drag':'');
+    b.style.top=(y+(h-size)/2)+'px';b.style.height=size+'px';
+  });
+}
+let H={c:0,max:1};
+function draw(){
+  const x=L[id],{c,r}=cur(),g=goalOf(id),h=x.p?phase(c):{c,max:g,f:x.f};H=h;
+  const lit=Math.floor(h.c/h.max*100),f=h.f||['',s.name||'Comptage libre',''];
+  $('step').textContent=x.p?`${x.t} : étape ${h.i+1} sur ${x.p.length}`:'';
+  $('car').textContent=f[0];$('car').className='ar'+(f[0].length>60?' long':'');
+  $('cla').textContent=f[1];$('cla').dir='auto';$('cfr').textContent=f[2];
+  const real=s.mode==='real';
+  $('ring').hidden=real;$('real').hidden=!real;
+  for(const b of document.querySelectorAll('.seg button'))b.setAttribute('aria-pressed',b.dataset.m===s.mode);
+  beads.forEach((b,i)=>b.setAttribute('class',i<lit-1?'on':i===lit-1?'now':''));
+  for(const [n,o] of[['n','of'],['n2','of2']]){$(n).textContent=h.c;$(n).className=h.c>999?'long':'';$(o).textContent='sur '+fmt(h.max)}
+  $('hint').hidden=$('hint2').hidden=c+r>0;
+  if(real)layout(h.c%NB);
+  $('r').textContent=fmt(r);$('rl').textContent=(x.p?'cycle':'tour')+(r>1?'s':'')+' terminé'+(r>1?'s':'');
+  $('t').textContent=fmt(r*g+c);
+  $('snd').textContent=s.sound?'Son : oui':'Son : non';$('snd').setAttribute('aria-pressed',s.sound);
+  $('nameBox').hidden=id!=='libre';$('goalBox').hidden=!!x.p;
+  $('back0').hidden=id==='libre'||g===x.d;$('back0').textContent=`Revenir à ${x.d}`;
+  for(const b of $('goals').children)b.setAttribute('aria-pressed',+b.dataset.g===g);
+}
+const VIEWS={'':'home','#dhikr':'lib','#compteur':'counter'};
+function route(){
+  const v=VIEWS[location.hash]||'home';
+  for(const x of['home','lib','counter'])$(x).hidden=x!==v;
+  document.body.classList.toggle('count',v==='counter');
+  last=null;$('msg').textContent='';
+  if(v==='lib')lib();if(v==='counter')draw();scrollTo(0,0);
+}
+const go=h=>{if(location.hash===h)route();else location.hash=h};
+function say(m){$('msg').textContent=m;clearTimeout(timer);timer=setTimeout(()=>$('msg').textContent='',3500)}
+function audio(){
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();return ac.state==='running'?Promise.resolve():ac.resume()}catch(e){return Promise.reject(e)}
+}
+// Fin de tour : deux coups. Changement d'étape : un coup plus grave.
+function bell(step){
+  audio().then(()=>{
+    (step?[0]:[0,.45]).forEach(d=>[[1,.32,1.8],[2.76,.14,1],[5.4,.06,.5]].forEach(([m,v,len])=>{
+      const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+d+.02;
+      o.frequency.value=(step?620:880)*m;g.gain.setValueAtTime(.0001,t);
+      g.gain.exponentialRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+      o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len+.05)}))
+  }).catch(()=>{});
+}
+// Petit « clac » de perle en bois
+function clack(){
+  audio().then(()=>{[1400,2300].forEach((f,j)=>{
+    const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+.005;
+    o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(j?.05:.12,t);g.gain.exponentialRampToValueAtTime(.0001,t+.05);
+    o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.06)})}).catch(()=>{});
+}
+function signal(step,text){
+  if(s.sound)bell(step);
+  try{navigator.vibrate?.(step?150:[200,100,200])}catch(e){}
+  say(text);
+  const el=s.mode==='real'?$('num'):$('tap');el.classList.remove('done');void el.offsetWidth;el.classList.add('done');
+}
+function inc(){
+  const k=cur(),x=L[id],was=x.p&&phase(k.c).i;last=null;k.c++;
+  if(k.c>=goalOf(id)){k.c=0;k.r++;signal(false,`${x.p?'Cycle':'Tour'} ${fmt(k.r)} terminé`)}
+  else if(x.p&&phase(k.c).i!==was)signal(true,'Suite : '+short(phase(k.c).f[1]));
+  save();draw();
+}
+$('tap').onclick=()=>{if(s.sound)audio().catch(()=>{});inc()};
+
+// Glisser une perle vers le bas
+let drag=null;
+const mis=$('mis');
+mis.onpointerdown=e=>{drag={y:e.clientY};try{mis.setPointerCapture(e.pointerId)}catch(_){};if(s.sound)audio().catch(()=>{})};
+mis.onpointermove=e=>{
+  if(!drag)return;const dy=e.clientY-drag.y;
+  if(dy<=0){layout(H.c%NB);return}
+  if(geo&&dy>=Math.min(44,geo.dist*.5)){
+    if(s.sound)clack();try{navigator.vibrate?.(12)}catch(_){}
+    inc();drag.y=e.clientY;
+  }else layout(H.c%NB,dy);
+};
+mis.onpointerup=mis.onpointercancel=()=>{drag=null;layout(H.c%NB)};
+mis.onkeydown=e=>{if(['ArrowDown','Enter',' '].includes(e.key)){e.preventDefault();if(s.sound)clack();inc()}};
+const ro=new ResizeObserver(()=>{if(s.mode==='real')layout(H.c%NB)});ro.observe(mis);
+
+$('undo').onclick=()=>{
+  const k=cur(),q=keyOf(id);
+  if(last&&last.q===q){s.by[q]=last.v;last=null;say('Compte rétabli')}
+  else if(k.c>0)k.c--;
+  else if(k.r>0){k.r--;k.c=goalOf(id)-1}
+  save();draw();
+};
+$('reset').onclick=()=>{
+  const k=cur(),q=keyOf(id);if(!k.c&&!k.r)return;
+  last={q,v:{...k}};s.by[q]={c:0,r:0};
+  say('Remis à zéro. « Annuler » pour rétablir.');save();draw();
+};
+$('snd').onclick=()=>{s.sound=!s.sound;if(s.sound)bell();save();draw()};
+const pick=g=>{if(id==='libre')s.goal=g;else s.goals[id]=g;last=null;save();draw()};
+$('goals').onclick=e=>{const g=+e.target.dataset.g;if(g)pick(g)};
+$('back0').onclick=()=>pick(L[id].d);
+$('f').onsubmit=e=>{e.preventDefault();const g=Math.floor(+$('own').value);if(g>0&&g<10000){pick(g);$('own').blur();scrollTo(0,0)}};
+$('name').value=s.name||'';$('name').oninput=e=>{s.name=e.target.value;save();draw()};
+$('home').onclick=e=>{const b=e.target.closest('[data-mode]');if(!b)return;s.mode=b.dataset.mode;save();go('#compteur')};
+document.querySelector('.seg').onclick=e=>{const m=e.target.dataset.m;if(m){s.mode=m;save();draw()}};
+$('pick').onclick=()=>go('#dhikr');
+$('libBack').onclick=()=>go('#compteur');
+$('lib').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;id=s.id=b.dataset.id;save();go('#compteur')};
+$('back').onclick=()=>go('');
+addEventListener('hashchange',route);
+route();
+}
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+TASBIH – fichiers prêts à héberger
+==================================
+index.html      l'application
+manifest.json   nom, couleurs et icônes de l'application (PWA)
+sw.js           fonctionnement hors connexion
+icons/          icônes (192, 512, masquable, Apple)
+
+1. Héberger gratuitement (GitHub Pages)
+   - Créez un compte sur github.com, puis un dépôt public nommé "tasbih".
+   - "Add file" > "Upload files" : glissez TOUT le contenu de ce dossier (pas le dossier lui-même).
+   - Settings > Pages > Branch : main / (root) > Save.
+   - Après 1 à 2 minutes : https://VOTRE-NOM.github.io/tasbih/
+   Alternative : app.netlify.com/drop (glisser le dossier).
+
+2. Installer sur votre téléphone (sans store)
+   - Android / Chrome : ouvrez le lien > menu ⋮ > "Installer l'application".
+   - iPhone / Safari : Partager > "Sur l'écran d'accueil".
+
+3. Google Play Store
+   - pwabuilder.com : collez votre lien > "Package for stores" > Android.
+   - Téléchargez le zip : gardez précieusement le fichier .keystore et ses mots de passe.
+   - Copiez le fichier assetlinks.json du zip dans un dossier ".well-known" à la racine du site
+     (sur GitHub Pages, il faut un dépôt VOTRE-NOM.github.io ou un nom de domaine).
+   - play.google.com/console : compte développeur, créez l'application, envoyez le fichier .aab.
+   - Préparez : icône 512 px, image 1024x500, 2 captures d'écran minimum, description,
+     politique de confidentialité (une page web simple : "aucune donnée collectée").

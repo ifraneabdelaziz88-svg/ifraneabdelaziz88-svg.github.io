@@ -1,0 +1,35 @@
+{
+  "name": "Tasbih – Compteur de dhikr",
+  "short_name": "Tasbih",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0c1c48",
+  "theme_color": "#0c1c48",
+  "lang": "fr",
+  "description": "Compteur de tasbih avec bouton ou chapelet à faire glisser, sonnette à chaque tour.",
+  "categories": [
+    "lifestyle",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
